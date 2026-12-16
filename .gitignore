@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated Bible data (npm run data)
+/data/raw
+/data/chapters
+/data/books.json
+/public/lex

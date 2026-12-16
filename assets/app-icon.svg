@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d1850"/>
+      <stop offset="1" stop-color="#2f6fe8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.82" r="0.6">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#g)"/>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#glow)"/>
+  <!-- interlinear rows: original word (thick) over gloss (thin, light blue) -->
+  <g stroke-linecap="round">
+    <g stroke="#fff" stroke-width="56">
+      <line x1="232" y1="300" x2="420" y2="300"/><line x1="500" y1="300" x2="792" y2="300"/>
+      <line x1="232" y1="560" x2="520" y2="560"/><line x1="600" y1="560" x2="792" y2="560"/>
+    </g>
+    <g stroke="#a8c7fa" stroke-width="24">
+      <line x1="252" y1="388" x2="400" y2="388"/><line x1="520" y1="388" x2="772" y2="388"/>
+      <line x1="252" y1="648" x2="500" y2="648"/><line x1="620" y1="648" x2="772" y2="648"/>
+    </g>
+  </g>
+  <circle cx="300" cy="790" r="7" fill="#fff" opacity=".6"/>
+  <circle cx="700" cy="180" r="6" fill="#fff" opacity=".5"/>
+  <circle cx="820" cy="760" r="5" fill="#fff" opacity=".45"/>
+</svg>

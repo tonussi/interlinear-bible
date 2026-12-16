@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Interlinear Bible
 
-## Getting Started
+Word-by-word reader for the whole Bible: Hebrew OT (Leningrad Codex, with Qere) and Greek NT (Nestle-Aland text),
+with transliteration, English gloss, extended Strong's numbers, morphology and a lexicon panel.
 
-First, run the development server:
+Stack: React 19.3 (React Compiler, `<ViewTransition>`, `use()`), Next.js 16 App Router with Cache Components,
+Tailwind CSS 4. All 1,189 chapters are prerendered at build time.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # downloads + builds the data on first run, then starts the dev server
+npm run build      # production build (all chapters static)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Desktop app (Tauri 2)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The desktop build packages a static export of the site (`out/`) in a native window: no server, works offline.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Prerequisites: [Rust](https://rustup.rs) and the Tauri system dependencies for your OS
+(<https://v2.tauri.app/start/prerequisites/>; on Debian/Ubuntu: `libwebkit2gtk-4.1-dev`, `build-essential`,
+`libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`).
 
-## Learn More
+```bash
+npm run desktop:dev     # native window on top of `next dev` (hot reload)
+npm run desktop:build   # static export + release binary and installers in src-tauri/target/release/bundle/
+npm run tauri build -- --bundles deb   # only one installer type (deb, rpm, appimage, msi, nsis, dmg, app)
+```
 
-To learn more about Next.js, take a look at the following resources:
+`npm run build:static` sets `STATIC_EXPORT=1`, which makes `next.config.ts` switch to `output: "export"`
+(+ `trailingSlash`). Cache Components and Partial Prefetching are not supported by static export yet, so they are
+turned off for that build, and the chapter loader is aliased from `chapter-store/cached.ts` (`"use cache"`) to
+`chapter-store/static.ts`. Installers are built per OS (build Windows/macOS on those systems or in CI).
+App icon source: `assets/app-icon.svg` (regenerate with `npx tauri icon assets/app-icon.svg`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Data pipeline
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`npm run data` re-runs the pipeline on its own:
 
-## Deploy on Vercel
+1. `scripts/fetch-data.sh` downloads STEPBible TAHOT/TAGNT + TBESH/TBESG into `data/raw/` (skips files already there).
+2. `scripts/build-data.mjs` writes `data/books.json`, `data/chapters/<Book>/<n>.json` (read on the server at build time)
+   and `public/lex/<H12|G09>.json` lexicon chunks (fetched by the browser on word click).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All generated data is git-ignored.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Layout
+
+- `src/app/read/[book]/[chapter]/page.tsx`: chapter page (static params for every chapter)
+- `src/components/Reader.tsx`: interlinear word stacks, display toggles, selection
+- `src/components/WordPanel.tsx`: lexicon panel (sticky column on desktop, bottom sheet on mobile)
+- `src/lib/bible.ts`: server-side data access, `src/lib/lexicon.ts`: client lexicon cache
+- `src-tauri/`: Tauri desktop shell (window config in `tauri.conf.json`)
+
+## Data licence
+
+Hebrew and Greek texts, glosses and lexicons: [STEPBible.org](https://github.com/STEPBible/STEPBible-Data)
+(Tyndale House, Cambridge), CC BY 4.0. Attribution is shown in the site footer and must stay.

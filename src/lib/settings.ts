@@ -4,6 +4,10 @@ import { useSyncExternalStore } from "react";
 export interface Settings {
   translit: boolean;
   gloss: boolean;
+  /** prefer the Portuguese gloss when one exists (falls back to English) */
+  pt: boolean;
+  /** show the Portuguese verse (Bíblia Livre) under each verse */
+  verse: boolean;
   strong: boolean;
   morph: boolean;
   /** show Hebrew cantillation marks (vowels are always shown) */
@@ -12,7 +16,7 @@ export interface Settings {
   size: number;
 }
 
-const DEFAULTS: Settings = { translit: true, gloss: true, strong: false, morph: false, accents: true, size: 1.6 };
+const DEFAULTS: Settings = { translit: true, gloss: true, pt: true, verse: true, strong: false, morph: false, accents: true, size: 1.6 };
 const KEY = "interlinear:settings";
 const listeners = new Set<() => void>();
 let current: Settings | null = null;

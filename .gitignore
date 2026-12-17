@@ -45,3 +45,5 @@ next-env.d.ts
 /data/chapters
 /data/books.json
 /public/lex
+# in-flight translation batch state (scripts/translate-pt.mjs)
+/data/pt/.batch-*.json

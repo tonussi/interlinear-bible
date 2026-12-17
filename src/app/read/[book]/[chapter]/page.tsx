@@ -12,7 +12,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/read/[book]/[chapter]">): Promise<Metadata> {
   const { book, chapter } = await params;
-  return { title: `${getBook(book)?.name ?? book} ${chapter} — Interlinear` };
+  return { title: `${getBook(book)?.name ?? book} ${chapter} — Bíblia Interlinear` };
 }
 
 // params are read inside <Suspense> so every chapter link shares one prefetched App Shell (instant navigation).
@@ -45,13 +45,13 @@ async function ChapterView({ params }: { params: PageProps<"/read/[book]/[chapte
         </div>
         <ChapterPicker books={books} book={book} chapter={n} />
         <div className="flex gap-2">
-          {prev ? <Link className="btn" href={`/read/${prev.book}/${prev.chapter}`} aria-label="Previous chapter">←</Link> : null}
-          {next ? <Link className="btn" href={`/read/${next.book}/${next.chapter}`} aria-label="Next chapter">→</Link> : null}
+          {prev ? <Link className="btn" href={`/read/${prev.book}/${prev.chapter}`} aria-label="Capítulo anterior">←</Link> : null}
+          {next ? <Link className="btn" href={`/read/${next.book}/${next.chapter}`} aria-label="Próximo capítulo">→</Link> : null}
         </div>
       </nav>
 
       <ViewTransition key={`${book}.${n}`} enter="fade-in" exit="fade-out" default="none">
-        <Reader chapter={chapter} />
+        <Reader chapter={chapter} bookName={meta.name} />
       </ViewTransition>
     </main>
   );

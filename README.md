@@ -1,7 +1,8 @@
 # Interlinear Bible
 
 Word-by-word reader for the whole Bible: Hebrew OT (Leningrad Codex, with Qere) and Greek NT (Nestle-Aland text),
-with transliteration, English gloss, extended Strong's numbers, morphology and a lexicon panel.
+with transliteration, word glosses, extended Strong's numbers, morphology and a lexicon panel.
+The interface is in Portuguese, with the Bíblia Livre verse under each interlinear line.
 
 Stack: React 19.3 (React Compiler, `<ViewTransition>`, `use()`), Next.js 16 App Router with Cache Components,
 Tailwind CSS 4. All 1,189 chapters are prerendered at build time.
@@ -44,6 +45,32 @@ App icon source: `assets/app-icon.svg` (regenerate with `npx tauri icon assets/a
 
 All generated data is git-ignored.
 
+## Portuguese
+
+- **Interface and book names** are in Portuguese; URLs keep the STEPBible book ids (`/read/Gen/1`).
+- **Parallel verse**: `fetch-data.sh` also downloads the Bíblia Livre (eBible `porbr2018`, CC BY 3.0 BR) and
+  `build-data.mjs` attaches each verse (`p`) to the chapter JSON. Psalm titles (verse 0) have no parallel text, and
+  verses that the Nestle-Aland text omits (e.g. Mark 16:9-20) are not shown.
+- **Word glosses and lexicon**: no openly licensed Portuguese interlinear glosses exist, so they are machine-translated
+  from the STEPBible English ones with Claude, once, and stored in `data/pt/glosses.json` / `data/pt/lexicon.json`
+  (meant to be committed). Until those files exist the app shows the English glosses.
+
+```bash
+npm run translate:glosses                 # estimate only: item count and rough cost per model, sends nothing
+npm run translate:glosses -- --yes --limit 300   # small trial
+npm run translate:glosses -- --yes        # ~117k glosses in one Message Batch (50% price), resumable
+npm run translate:lexicon -- --yes        # ~17k lexicon entries
+npm run data                              # rebuild chapters with the Portuguese text
+```
+
+The script reads credentials from the environment (`ANTHROPIC_API_KEY`). `TRANSLATE_MODEL` selects the model
+(default `claude-opus-5-5`; `claude-haiku-5-5` costs a small fraction). A gloss is keyed by
+`Strong's|English gloss|morphology`, so the translation can follow gender, number and person.
+
+**Review**: in the word panel, "Marcar tradução como errada" stores a flag (and an optional correction) on the
+device; "Exportar" downloads them as JSON. `node scripts/apply-flags.mjs <file>` writes the corrections into
+`data/pt/glosses.json`.
+
 ## Layout
 
 - `src/app/read/[book]/[chapter]/page.tsx`: chapter page (static params for every chapter)
@@ -55,4 +82,5 @@ All generated data is git-ignored.
 ## Data licence
 
 Hebrew and Greek texts, glosses and lexicons: [STEPBible.org](https://github.com/STEPBible/STEPBible-Data)
-(Tyndale House, Cambridge), CC BY 4.0. Attribution is shown in the site footer and must stay.
+(Tyndale House, Cambridge), CC BY 4.0. Portuguese verse text: [Bíblia Livre](https://ebible.org/details.php?id=porbr2018)
+(Diego Santos, Mario Sérgio, Marco Teles), CC BY 3.0 BR. Both attributions are shown in the site footer and must stay.

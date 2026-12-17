@@ -20,3 +20,14 @@ for f in "${FILES[@]}"; do
   echo "get  $out"
   curl -fsSL "$BASE/$(printf '%s' "$f" | sed 's/ /%20/g; s/+/%2B/g')" -o "$out"
 done
+
+# Bíblia Livre (Portuguese, CC BY 3.0 BR) from eBible.org: verse-per-line text shown under each verse.
+PT="$RAW/porbr2018"
+if [ -s "$PT/porbr2018_vpl.txt" ]; then
+  echo "skip $PT/porbr2018_vpl.txt"
+else
+  echo "get  $PT/porbr2018_vpl.txt"
+  mkdir -p "$PT"
+  curl -fsSL "https://ebible.org/Scriptures/porbr2018_vpl.zip" -o "$PT/vpl.zip"
+  unzip -o -q "$PT/vpl.zip" porbr2018_vpl.txt -d "$PT"
+fi

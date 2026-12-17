@@ -11,7 +11,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/read/[book]">): Promise<Metadata> {
   const { book } = await params;
-  return { title: `${getBook(book)?.name ?? book} — Interlinear` };
+  return { title: `${getBook(book)?.name ?? book} — Bíblia Interlinear` };
 }
 
 // params are read inside <Suspense> so every book link shares one prefetched App Shell (instant navigation).

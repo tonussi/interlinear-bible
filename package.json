@@ -13,7 +13,7 @@
     "prebuild:static": "npm run data",
     "build:static": "STATIC_EXPORT=1 next build",
     "tauri": "tauri",
-    "desktop:dev": "tauri dev",
+    "desktop:dev": "node scripts/desktop-dev.mjs",
     "desktop:build": "tauri build",
     "translate:glosses": "node scripts/translate-pt.mjs glosses",
     "translate:lexicon": "node scripts/translate-pt.mjs lexicon"
